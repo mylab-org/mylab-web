@@ -66,7 +66,7 @@ export const MoreUserCommentedPosts = () => {
 
   if (isPending) {
     return (
-      <div className={'flex min-h-0 w-full flex-1 flex-col gap-2.5 overflow-auto px-5 pb-5 lg:w-[550px] lg:px-7.5'}>
+      <div className={'flex min-h-0 w-full flex-1 flex-col gap-2.5 overflow-auto px-5 pb-5 lg:px-7.5'}>
         <Text className={'text-subtle-foreground! text-[13px]'}>불러오는 중...</Text>
       </div>
     )
@@ -74,14 +74,14 @@ export const MoreUserCommentedPosts = () => {
 
   if (isError) {
     return (
-      <div className={'flex min-h-0 w-full flex-1 flex-col gap-2.5 overflow-auto px-5 pb-5 lg:w-[550px] lg:px-7.5'}>
+      <div className={'flex min-h-0 w-full flex-1 flex-col gap-2.5 overflow-auto px-5 pb-5 lg:px-7.5'}>
         <Text className={'text-error! text-[13px]'}>댓글을 단 글을 불러오지 못했습니다.</Text>
       </div>
     )
   }
 
   return (
-    <div className={'flex min-h-0 w-full flex-1 flex-col gap-2.5 overflow-auto px-5 pb-5 lg:w-[550px] lg:px-7.5'}>
+    <div className={'flex min-h-0 w-full flex-1 flex-col gap-2.5 overflow-auto px-5 pb-5 lg:px-7.5'}>
       <Text className={'text-foreground! text-[14px] font-medium'}>{`총 ${posts.length}개`}</Text>
       {posts.length === 0 ? (
         <Text className={'text-subtle-foreground! py-8 text-center text-[13px]'}>댓글을 단 글이 없습니다.</Text>

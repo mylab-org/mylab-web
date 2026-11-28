@@ -10,7 +10,7 @@ export const SideWork = () => {
   const { papers, tasks, isPending, isError, isEmpty } = useLabWorkingHook()
 
   return (
-    <div className={'flex h-full min-h-0 w-full flex-col gap-3.75 px-5 pb-5 lg:w-[750px] lg:px-7.5'}>
+    <div className={'flex h-full min-h-0 w-full flex-col gap-3.75 px-5 pb-5 lg:px-7.5'}>
       <div className={'flex flex-1 flex-col gap-3.75 overflow-auto'}>
         {isPending ? (
           <Text className={'text-subtle-foreground py-5 text-center text-[14px]'}>업무를 불러오는 중입니다</Text>

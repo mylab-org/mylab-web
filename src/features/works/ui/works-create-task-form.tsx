@@ -13,7 +13,7 @@ export const WorksCreateTaskForm = () => {
     useWorksCreateTaskFormHook()
 
   return (
-    <div className="flex min-h-0 w-full flex-1 flex-col gap-2.5 px-5 lg:w-[750px] lg:px-7.5">
+    <div className="flex min-h-0 w-full flex-1 flex-col gap-2.5 px-5 lg:px-7.5">
       <form className={'flex flex-col gap-7.5 py-5'}>
         <div className={'flex flex-col gap-5'}>
           <Text className={'text-[16px] font-bold'}>업무 종류</Text>

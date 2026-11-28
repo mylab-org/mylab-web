@@ -8,11 +8,7 @@ export const MoreMyRentals = () => {
   const { rentals, isPending } = useMyRentalHistoryHook()
 
   return (
-    <div
-      className={
-        'scrollbar-hidden flex min-h-0 w-full flex-1 flex-col gap-3 overflow-y-auto px-5 pb-5 lg:w-[550px] lg:px-7.5'
-      }
-    >
+    <div className={'scrollbar-hidden flex min-h-0 w-full flex-1 flex-col gap-3 overflow-y-auto px-5 pb-5 lg:px-7.5'}>
       {isPending ? (
         <Text className={'text-subtle-foreground py-8 text-center text-[14px]'}>대여 내역을 불러오는 중입니다</Text>
       ) : rentals.length === 0 ? (

@@ -9,7 +9,7 @@ export const UserPasswordUpdateForm = () => {
   const { register, onSubmit, isValid, errors, isPending } = usePasswordUpdateFormHook()
 
   return (
-    <div className={'flex min-h-0 w-full flex-1 flex-col gap-2.5 px-5 lg:w-[550px] lg:px-7.5'}>
+    <div className={'flex min-h-0 w-full flex-1 flex-col gap-2.5 px-5 lg:px-7.5'}>
       <div className={'flex flex-col items-center gap-5 py-5'}>
         <InputBox
           className="w-full"

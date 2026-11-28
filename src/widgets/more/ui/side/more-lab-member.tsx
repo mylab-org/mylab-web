@@ -24,7 +24,7 @@ export const MoreLabMember = ({ role, labId }: Props) => {
   if (members === undefined) return null
 
   return (
-    <div className={'flex min-h-0 w-full flex-1 flex-col gap-2.5 overflow-auto px-5 pb-5 lg:w-[550px] lg:px-7.5'}>
+    <div className={'flex min-h-0 w-full flex-1 flex-col gap-2.5 overflow-auto px-5 pb-5 lg:px-7.5'}>
       <Text className={'text-foreground! text-[14px] font-medium'}>{`총 ${members.length}명`}</Text>
       <div className={'flex flex-col gap-7.5 py-5'}>
         {members.map(m => (
