@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { CARD_HEIGHT, FLIP_DURATION_MS, PRISM_DEPTH, ROLL_INTERVAL_MS } from '../config/const'
 import { DUMMY_NOTICES } from '../config/dummy'
+import { CARD_SHADOW } from '@/shared/constant/skeleton'
 import { cn } from '@/shared/lib'
 import { Text } from '@/shared/ui/override/text'
 
@@ -102,7 +103,7 @@ export const NoticeTicker = ({ className }: Props) => {
       aria-label={'공지사항'}
     >
       <div
-        className={'group relative w-full max-w-md'}
+        className={'group relative w-full'}
         style={{
           height: CARD_HEIGHT,
           perspective: '1100px',
@@ -119,11 +120,10 @@ export const NoticeTicker = ({ className }: Props) => {
         >
           {/* 앞면 — 카드 면은 유지, 텍스트만 가림 */}
           <div
-            className={'border-border bg-card absolute inset-0 overflow-hidden rounded-[8px] border'}
+            className={cn('bg-card absolute inset-0 overflow-hidden rounded-[8px]', CARD_SHADOW)}
             style={{
               backfaceVisibility: 'hidden',
               transform: `rotateX(0deg) translateZ(${PRISM_DEPTH}px)`,
-              boxShadow: '0 6px 14px -8px rgba(15,23,42,0.28)',
             }}
           >
             <div
@@ -151,11 +151,10 @@ export const NoticeTicker = ({ className }: Props) => {
 
           {/* 아랫면 → 앞으로 올라옴 */}
           <div
-            className={'border-border bg-card absolute inset-0 overflow-hidden rounded-[8px] border'}
+            className={cn('bg-card absolute inset-0 overflow-hidden rounded-[8px]', CARD_SHADOW)}
             style={{
               backfaceVisibility: 'hidden',
               transform: `rotateX(-90deg) translateZ(${PRISM_DEPTH}px)`,
-              boxShadow: '0 6px 14px -8px rgba(15,23,42,0.28)',
             }}
           >
             <NoticeFace title={next.title} />
