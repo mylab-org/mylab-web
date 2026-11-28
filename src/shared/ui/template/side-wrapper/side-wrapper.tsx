@@ -2,7 +2,8 @@
 
 import { Image } from 'next/dist/client/image-component'
 import { Dialog as DialogPrimitive } from 'radix-ui'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import { SideModalOverlayContext } from './side-modal-overlay-context'
 import { useSideModalStore } from '@/shared/store'
 import { Dialog, DialogClose, DialogOverlay, DialogPortal, DialogTitle } from '@/shared/ui/shadcn/dialog'
 
@@ -11,6 +12,7 @@ export const SideWrapper = () => {
   const closeSideModal = useSideModalStore(state => state.closeSideModal)
   const Content = useSideModalStore(state => state.selectedContent)
   const Title = useSideModalStore(state => state.sideTitle)
+  const [overlayHost, setOverlayHost] = useState<HTMLElement | null>(null)
 
   useEffect(() => {
     return () => closeSideModal()
@@ -46,15 +48,19 @@ export const SideWrapper = () => {
             'lg:data-[state=closed]:fade-out-0 lg:data-[state=closed]:zoom-out-95 lg:data-[state=open]:fade-in-0 lg:data-[state=open]:zoom-in-95 lg:duration-200'
           }
         >
-          <div className={'flex shrink-0 items-center justify-between px-5 py-5 lg:px-6'}>
-            <DialogTitle asChild>
-              <h3 className={'font-pretendard text-[18px] leading-8 font-bold! lg:text-[24px]'}>{Title}</h3>
-            </DialogTitle>
-            <DialogClose className={'text-muted-foreground block shrink-0 cursor-pointer'}>
-              <Image src={'icon/x.svg'} alt={''} width={36} height={36} className={'block dark:invert'} />
-            </DialogClose>
-          </div>
-          <div className={'relative flex min-h-0 flex-1 flex-col overflow-y-auto'}>{Content && <Content />}</div>
+          <SideModalOverlayContext.Provider value={overlayHost}>
+            <div className={'flex shrink-0 items-center justify-between px-5 py-5 lg:px-6'}>
+              <DialogTitle asChild>
+                <h3 className={'font-pretendard text-[18px] leading-8 font-bold! lg:text-[24px]'}>{Title}</h3>
+              </DialogTitle>
+              <DialogClose className={'text-muted-foreground block shrink-0 cursor-pointer'}>
+                <Image src={'icon/x.svg'} alt={''} width={36} height={36} className={'block dark:invert'} />
+              </DialogClose>
+            </div>
+            <div className={'relative flex min-h-0 flex-1 flex-col overflow-y-auto'}>{Content && <Content />}</div>
+            {/* 하단 시트 오버레이 호스트 — fixed 모달 박스 기준, 헤더 포함 전체 덮음 */}
+            <div ref={setOverlayHost} className={'pointer-events-none absolute inset-0 z-50'} />
+          </SideModalOverlayContext.Provider>
         </DialogPrimitive.Content>
       </DialogPortal>
     </Dialog>
