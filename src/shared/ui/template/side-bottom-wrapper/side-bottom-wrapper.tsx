@@ -1,4 +1,8 @@
-import { motion, AnimatePresence } from 'framer-motion'
+'use client'
+
+import { AnimatePresence, motion } from 'framer-motion'
+import { createPortal } from 'react-dom'
+import { useSideModalOverlayHost } from '@/shared/ui/template/side-wrapper/side-modal-overlay-context'
 
 interface SideModalWrapProps {
   children: React.ReactNode
@@ -8,20 +12,20 @@ interface SideModalWrapProps {
 }
 
 export const SideBottomWrapper = ({ activeBtn, children, onClose, isOpen }: SideModalWrapProps) => {
+  const overlayHost = useSideModalOverlayHost()
+
   const handleClose = (e: React.MouseEvent<HTMLElement>) => {
     if (e.target === e.currentTarget) {
       onClose?.()
     }
   }
 
-  return (
+  const sheet = (
     <AnimatePresence>
       {isOpen && (
         <motion.section
           onClick={handleClose}
-          className={
-            'absolute top-0 right-0 flex h-full w-full items-end overflow-hidden bg-gray-900/20 lg:rounded-l-[20px]'
-          }
+          className={'pointer-events-auto absolute inset-0 flex h-full w-full items-end overflow-hidden bg-gray-900/20'}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -34,7 +38,7 @@ export const SideBottomWrapper = ({ activeBtn, children, onClose, isOpen }: Side
             exit={{ y: '100%' }}
             transition={{
               duration: 0.35,
-              ease: [0.22, 1, 0.36, 1], // iOS 느낌
+              ease: [0.22, 1, 0.36, 1],
             }}
           >
             <div className={'flex items-center justify-center py-2.5'}>
@@ -47,4 +51,15 @@ export const SideBottomWrapper = ({ activeBtn, children, onClose, isOpen }: Side
       )}
     </AnimatePresence>
   )
+
+  // 호스트 준비 전엔 기존처럼 본문 기준 absolute (레이아웃 자리 유지)
+  if (!overlayHost) {
+    return (
+      <div className={'pointer-events-none absolute inset-0 z-50'} aria-hidden={!isOpen}>
+        {sheet}
+      </div>
+    )
+  }
+
+  return createPortal(sheet, overlayHost)
 }

@@ -99,7 +99,11 @@ export const MoreServiceSection = ({ isMobile = false }: WrapProps) => {
 
       <MoreMenuContentWrap title={'이용 안내'} isMobile={isMobile}>
         <div className={'flex flex-col gap-1'}>
-          <MoreMenuRow label={'서비스 이용약관'} onClick={() => openSideModal(MoreServiceUse, '서비스 이용약관')} />
+          <MoreMenuRow
+            label={'서비스 이용약관'}
+            onClick={() => openSideModal(MoreServiceUse, '서비스 이용약관')}
+            upcoming
+          />
           <MoreMenuRow label={'1:1 문의내역'} upcoming />
         </div>
       </MoreMenuContentWrap>

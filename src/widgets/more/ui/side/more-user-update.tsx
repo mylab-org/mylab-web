@@ -5,7 +5,7 @@ import { SelectContent } from '@/shared/ui/shadcn/select'
 
 export const MoreUserUpdate = () => {
   return (
-    <div className={'flex min-h-0 w-full flex-1 flex-col gap-2.5 overflow-auto px-5 pb-5 lg:w-[550px] lg:px-7.5'}>
+    <div className={'flex min-h-0 w-full flex-1 flex-col gap-2.5 overflow-auto px-5 pb-5 lg:px-7.5'}>
       <div className={'flex flex-col items-center gap-2.5 py-2.5'}>
         <div className={'bg-muted h-[80px] w-[80px] rounded-full md:h-[120px] md:w-[120px]'}></div>
         <div className={'w-full'}>

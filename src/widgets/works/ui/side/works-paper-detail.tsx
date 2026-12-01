@@ -40,9 +40,9 @@ export const WorkPaperDetail = ({ paperId }: Props) => {
   const closeSideModal = useSideModalStore(state => state.closeSideModal)
   const [isEditOpen, setIsEditOpen] = useState(false)
 
-  if (isPending) return <div className={'px-5 lg:w-[750px] lg:px-7.5'}>Loading...</div>
+  if (isPending) return <div className={'px-5 lg:px-7.5'}>Loading...</div>
 
-  if (isError) return <div className={'px-5 lg:w-[750px] lg:px-7.5'}>논문 정보를 불러오지 못했습니다.</div>
+  if (isError) return <div className={'px-5 lg:px-7.5'}>논문 정보를 불러오지 못했습니다.</div>
 
   const { schedule, members, statusStep, totalSteps, leadAuthor } = paper
   const isLeadAuthor = me !== undefined && leadAuthor?.userId === Number(me.id)
@@ -54,7 +54,7 @@ export const WorkPaperDetail = ({ paperId }: Props) => {
   }
 
   return (
-    <div className={'flex min-h-0 w-full flex-1 flex-col gap-2.5 lg:w-[750px]'}>
+    <div className={'flex min-h-0 w-full flex-1 flex-col gap-2.5'}>
       <section className={'flex flex-col gap-5 px-5 pb-2.5 lg:px-7.5'}>
         <div className={'flex items-start justify-between gap-2.5'}>
           <div className={'flex flex-col gap-2.5'}>
@@ -110,7 +110,7 @@ export const WorkPaperDetail = ({ paperId }: Props) => {
         </div>
         <WorksMyProgress statusStep={statusStep} totalSteps={totalSteps} />
       </section>
-      <section className={'flex min-h-0 w-full flex-1 flex-col gap-2.5 px-5 pb-5 lg:w-[750px] lg:px-7.5'}>
+      <section className={'flex min-h-0 w-full flex-1 flex-col gap-2.5 px-5 pb-5 lg:px-7.5'}>
         <Tab tabs={WORKS_DETAIL_TAB} />
       </section>
       <WorksUpdatePaperModal
