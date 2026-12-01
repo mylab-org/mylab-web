@@ -9,9 +9,11 @@ import { Text } from '@/shared/ui/override/text'
 
 type Props = {
   className?: string
+  onViewAll?: () => void
+  canViewAll?: boolean
 }
 
-export const NoticeMobileBanner = ({ className }: Props) => {
+export const NoticeMobileBanner = ({ className, onViewAll, canViewAll = true }: Props) => {
   const [activeIndex, setActiveIndex] = useState(0)
   const [reduceMotion, setReduceMotion] = useState(false)
 
@@ -62,8 +64,14 @@ export const NoticeMobileBanner = ({ className }: Props) => {
         </ul>
       </div>
 
-      {/* TODO: 공지 전체 목록 연결 전 클릭 보류 */}
-      <button type={'button'} className={'text-subtle-foreground shrink-0 text-[12px] font-medium whitespace-nowrap'}>
+      <button
+        type={'button'}
+        disabled={!canViewAll || !onViewAll}
+        onClick={() => onViewAll?.()}
+        className={
+          'text-subtle-foreground shrink-0 text-[12px] font-medium whitespace-nowrap disabled:cursor-default disabled:opacity-50'
+        }
+      >
         전체보기
       </button>
     </div>

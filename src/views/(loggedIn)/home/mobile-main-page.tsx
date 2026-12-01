@@ -1,5 +1,4 @@
 import { Suspense } from 'react'
-import { NoticeMobileBanner } from '@/entities/notice'
 import {
   LabMobileCenterSkeleton,
   LabMobileTopSkeleton,
@@ -12,12 +11,13 @@ import {
   LabMobileTopServerSection,
   LabScheduleServerSection,
   LabWorkingServerSection,
+  NoticeMobileEntryBanner,
 } from '@/widgets/lab'
 
 export const MobileMainPage = () => {
   return (
     <section className={'flex w-full flex-col gap-4 overflow-x-hidden px-5'}>
-      <NoticeMobileBanner className="w-full" />
+      <NoticeMobileEntryBanner />
       <Suspense fallback={<LabMobileTopSkeleton />}>
         <LabMobileTopServerSection />
       </Suspense>

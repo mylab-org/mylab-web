@@ -4,9 +4,11 @@ import { Image } from 'next/dist/client/image-component'
 import { useState } from 'react'
 import { AlarmWrapper } from '@/entities/alarm'
 import { NoticeTicker } from '@/entities/notice'
+import { useNoticeBoardPathHook } from '@/features/board'
 
 export const PcHeader = () => {
   const [isOpen, setIsOpen] = useState<boolean>(false)
+  const { goToNoticeBoard, canGoToNoticeBoard } = useNoticeBoardPathHook()
 
   return (
     <header className={'relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-10 gap-y-3'}>
@@ -17,7 +19,11 @@ export const PcHeader = () => {
         </h1>
       </div>
 
-      <NoticeTicker className={'col-span-3 row-start-2 min-w-0 sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:mx-2'} />
+      <NoticeTicker
+        className={'col-span-3 row-start-2 min-w-0 sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:mx-2'}
+        onViewAll={goToNoticeBoard}
+        canViewAll={canGoToNoticeBoard}
+      />
 
       <div className={'col-start-3 row-start-1 shrink-0'}>
         <Image

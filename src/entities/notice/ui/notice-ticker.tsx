@@ -9,6 +9,8 @@ import { Text } from '@/shared/ui/override/text'
 
 type Props = {
   className?: string
+  onViewAll?: () => void
+  canViewAll?: boolean
 }
 
 const NoticeFace = ({ title }: { title: string }) => (
@@ -22,8 +24,7 @@ const NoticeFace = ({ title }: { title: string }) => (
   </div>
 )
 
-/** TODO: 공지 전체 목록 연결 전 클릭 보류 */
-const ViewAllOverlay = () => (
+const ViewAllOverlay = ({ onClick, disabled }: { onClick: () => void; disabled?: boolean }) => (
   <div
     className={
       'from-card via-card/95 pointer-events-none absolute inset-y-0 right-0 z-30 flex items-center bg-gradient-to-l to-transparent pl-6 opacity-0 transition-opacity duration-200 group-hover:pointer-events-auto group-hover:opacity-100'
@@ -31,8 +32,10 @@ const ViewAllOverlay = () => (
   >
     <button
       type={'button'}
+      disabled={disabled}
+      onClick={onClick}
       className={
-        'text-subtle-foreground hover:text-foreground cursor-pointer px-3 text-[12px] font-medium whitespace-nowrap'
+        'text-subtle-foreground hover:text-foreground cursor-pointer px-3 text-[12px] font-medium whitespace-nowrap disabled:cursor-default disabled:opacity-50'
       }
     >
       전체보기
@@ -40,7 +43,7 @@ const ViewAllOverlay = () => (
   </div>
 )
 
-export const NoticeTicker = ({ className }: Props) => {
+export const NoticeTicker = ({ className, onViewAll, canViewAll = true }: Props) => {
   const [activeIndex, setActiveIndex] = useState(0)
   const [isFlipping, setIsFlipping] = useState(false)
   const [isPaused, setIsPaused] = useState(false)
@@ -88,7 +91,7 @@ export const NoticeTicker = ({ className }: Props) => {
           style={{ height: CARD_HEIGHT }}
         >
           <NoticeFace title={current.title} />
-          <ViewAllOverlay />
+          <ViewAllOverlay onClick={() => onViewAll?.()} disabled={!canViewAll || !onViewAll} />
         </div>
       </div>
     )
@@ -162,7 +165,7 @@ export const NoticeTicker = ({ className }: Props) => {
         </div>
 
         {/* 회전 레이어 밖 — 호버 시에만 표시 */}
-        <ViewAllOverlay />
+        <ViewAllOverlay onClick={() => onViewAll?.()} disabled={!canViewAll || !onViewAll} />
       </div>
     </div>
   )
