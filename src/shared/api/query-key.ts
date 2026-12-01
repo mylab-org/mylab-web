@@ -17,6 +17,7 @@ export const QUERY_KEYS = {
   BOARD: {
     CATEGORY: (labId: number) => ['board', 'category', labId],
     LIST: (categoryId: number) => ['board', 'list', categoryId],
+    TICKER: (categoryId: number) => ['board', 'list', 'ticker', categoryId],
     DETAIL: (pid: number) => ['board', 'detail', pid],
   },
   COMMENT: {

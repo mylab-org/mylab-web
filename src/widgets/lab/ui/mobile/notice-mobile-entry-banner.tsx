@@ -1,10 +1,10 @@
 'use client'
 
 import { NoticeMobileBanner } from '@/entities/notice'
-import { useNoticeBoardPathHook } from '@/features/board'
+import { useNoticeTickerHook } from '@/features/board'
 
 export const NoticeMobileEntryBanner = () => {
-  const { goToNoticeBoard, canGoToNoticeBoard } = useNoticeBoardPathHook()
+  const { items, goToNoticeBoard } = useNoticeTickerHook()
 
-  return <NoticeMobileBanner className={'w-full'} onViewAll={goToNoticeBoard} canViewAll={canGoToNoticeBoard} />
+  return <NoticeMobileBanner className={'w-full'} items={items} onViewAll={goToNoticeBoard} />
 }
