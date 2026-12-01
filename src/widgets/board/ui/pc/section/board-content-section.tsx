@@ -4,7 +4,6 @@ import { useQuery } from '@tanstack/react-query'
 import { Pencil } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { BoardItemSection } from './board-item-section'
-import { BoardNoticeBanner } from './board-notice-banner'
 import { getBoardCategory } from '@/entities/board/api/get-board-category'
 import { useUsersMeHook } from '@/entities/user'
 import { BoardCreateForm, useBoardCategoryIdHook } from '@/features/board'
@@ -59,8 +58,6 @@ export const BoardContentSection = ({ variant = 'pc' }: BoardContentSectionProps
         </button>
       )}
       {canWrite && isPostFormOpen && <BoardCreateForm onClose={() => setIsPostFormOpen(false)} />}
-
-      <BoardNoticeBanner />
 
       <div className={'flex flex-1 flex-col gap-3'}>
         <BoardItemSection onWriteClick={canWrite ? openWriteForm : undefined} />
