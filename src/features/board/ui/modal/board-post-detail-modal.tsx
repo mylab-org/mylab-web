@@ -5,7 +5,6 @@ import { BoardPostDetailContent } from './board-post-detail-content'
 import { BoardPostDetailEditDialog } from './board-post-detail-edit-dialog'
 import { BoardPostDetailHeader } from './board-post-detail-header'
 import { BoardPostDetailLikeActions } from './board-post-detail-like-actions'
-import { BoardPostDetailMoreMenu } from './board-post-detail-more-menu'
 import { useBoardPostDetailModalHook } from '../../model/use-board-post-detail-modal-hook'
 import { cn } from '@/shared/lib'
 import {
@@ -16,6 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/shared/ui/override/dialog'
+import { EditDeleteMoreMenu } from '@/shared/ui/override/edit-delete-more-menu'
 import { Text } from '@/shared/ui/override/text'
 import { DialogPortal } from '@/shared/ui/shadcn/dialog'
 
@@ -48,7 +48,7 @@ export const BoardPostDetailModal = ({ open, postId, categoryName, hideComments 
   } = useBoardPostDetailModalHook({ open, postId, onOpenChange })
 
   const moreMenu = post?.isMine ? (
-    <BoardPostDetailMoreMenu onEdit={openEdit} onDelete={handleDeletePost} isDeletePending={isDeletePending} />
+    <EditDeleteMoreMenu onEdit={openEdit} onDelete={handleDeletePost} isDeletePending={isDeletePending} />
   ) : undefined
 
   const likeActions = post ? (
