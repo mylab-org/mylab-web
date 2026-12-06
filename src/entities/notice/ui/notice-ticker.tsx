@@ -8,17 +8,18 @@ import { cn } from '@/shared/lib'
 import { Text } from '@/shared/ui/override/text'
 import type { NoticeSource, NoticeTickerItem } from '../model/types'
 
-type Props = {
-  className?: string
-  items: NoticeTickerItem[]
-  onViewAll?: (source: NoticeSource) => void
-}
-
-const NoticeFace = ({ item }: { item: NoticeTickerItem }) => (
-  <div className={'flex h-full items-center gap-2 px-3 group-hover:pr-16'}>
+const NoticeFace = ({ item, onClick }: { item: NoticeTickerItem; onClick?: (item: NoticeTickerItem) => void }) => (
+  <button
+    type={'button'}
+    className={cn(
+      'flex h-full w-full items-center gap-2 px-3 text-left group-hover:pr-16',
+      onClick && 'cursor-pointer',
+    )}
+    onClick={() => onClick?.(item)}
+  >
     <NoticeSourceTag source={item.source} />
     <Text className={'text-foreground! line-clamp-1 text-[13px] font-semibold md:text-[14px]'}>{item.title}</Text>
-  </div>
+  </button>
 )
 
 const ViewAllOverlay = ({ onClick, disabled }: { onClick: () => void; disabled?: boolean }) => (
@@ -30,7 +31,10 @@ const ViewAllOverlay = ({ onClick, disabled }: { onClick: () => void; disabled?:
     <button
       type={'button'}
       disabled={disabled}
-      onClick={onClick}
+      onClick={e => {
+        e.stopPropagation()
+        onClick()
+      }}
       className={
         'text-subtle-foreground hover:text-foreground cursor-pointer px-3 text-[12px] font-medium whitespace-nowrap disabled:cursor-default disabled:opacity-50'
       }
@@ -40,7 +44,14 @@ const ViewAllOverlay = ({ onClick, disabled }: { onClick: () => void; disabled?:
   </div>
 )
 
-export const NoticeTicker = ({ className, items, onViewAll }: Props) => {
+type Props = {
+  className?: string
+  items: NoticeTickerItem[]
+  onViewAll?: (source: NoticeSource) => void
+  onItemClick?: (item: NoticeTickerItem) => void
+}
+
+export const NoticeTicker = ({ className, items, onViewAll, onItemClick }: Props) => {
   const [activeIndex, setActiveIndex] = useState(0)
   const [isFlipping, setIsFlipping] = useState(false)
   const [isPaused, setIsPaused] = useState(false)
@@ -97,7 +108,7 @@ export const NoticeTicker = ({ className, items, onViewAll }: Props) => {
           className={'border-border bg-card group relative w-full max-w-md overflow-hidden rounded-[8px] border'}
           style={{ height: CARD_HEIGHT }}
         >
-          <NoticeFace item={current} />
+          <NoticeFace item={current} onClick={onItemClick} />
           <ViewAllOverlay onClick={handleViewAll} disabled={!onViewAll} />
         </div>
       </div>
@@ -142,7 +153,7 @@ export const NoticeTicker = ({ className, items, onViewAll }: Props) => {
                 transition: isFlipping ? `opacity ${Math.round(FLIP_DURATION_MS * 0.4)}ms ease-out` : 'none',
               }}
             >
-              <NoticeFace item={current} />
+              <NoticeFace item={current} onClick={onItemClick} />
             </div>
           </div>
 

@@ -25,7 +25,7 @@ const formatSafeDateTime = (value?: string) => {
   }
 }
 
-export const MoreUserPostDetailModal = ({ open, postId, categoryName, onOpenChange }: Props) => {
+export const BoardPostDetailModal = ({ open, postId, categoryName, onOpenChange }: Props) => {
   const {
     data: post,
     isPending,
@@ -43,7 +43,7 @@ export const MoreUserPostDetailModal = ({ open, postId, categoryName, onOpenChan
       <DialogContent showCloseButton className={'flex max-h-[85vh] flex-col sm:max-w-[560px]'}>
         <DialogHeader className={'shrink-0'}>
           <DialogTitle className={'pr-8 text-left'}>{post?.title ?? '게시글 상세'}</DialogTitle>
-          <DialogDescription className={'sr-only'}>작성한 게시글 상세 내용입니다.</DialogDescription>
+          <DialogDescription className={'sr-only'}>게시글 상세 내용입니다.</DialogDescription>
         </DialogHeader>
 
         <div className={'flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto'}>

@@ -12,9 +12,10 @@ type Props = {
   className?: string
   items: NoticeTickerItem[]
   onViewAll?: (source: NoticeSource) => void
+  onItemClick?: (item: NoticeTickerItem) => void
 }
 
-export const NoticeMobileBanner = ({ className, items, onViewAll }: Props) => {
+export const NoticeMobileBanner = ({ className, items, onViewAll, onItemClick }: Props) => {
   const [activeIndex, setActiveIndex] = useState(0)
   const [reduceMotion, setReduceMotion] = useState(false)
 
@@ -52,7 +53,14 @@ export const NoticeMobileBanner = ({ className, items, onViewAll }: Props) => {
     >
       {current && <NoticeSourceTag source={current.source} />}
 
-      <div className={'relative min-w-0 flex-1 overflow-hidden'} style={{ height: ITEM_HEIGHT_PX }}>
+      <button
+        type={'button'}
+        className={cn('relative min-w-0 flex-1 overflow-hidden text-left', onItemClick && 'cursor-pointer')}
+        style={{ height: ITEM_HEIGHT_PX }}
+        onClick={() => {
+          if (current) onItemClick?.(current)
+        }}
+      >
         <ul
           className={cn('flex flex-col', !reduceMotion && 'transition-transform duration-500 ease-out')}
           style={{
@@ -69,12 +77,15 @@ export const NoticeMobileBanner = ({ className, items, onViewAll }: Props) => {
             </li>
           ))}
         </ul>
-      </div>
+      </button>
 
       <button
         type={'button'}
         disabled={!onViewAll || !current}
-        onClick={() => current && onViewAll?.(current.source)}
+        onClick={e => {
+          e.stopPropagation()
+          if (current) onViewAll?.(current.source)
+        }}
         className={
           'text-subtle-foreground shrink-0 text-[12px] font-medium whitespace-nowrap disabled:cursor-default disabled:opacity-50'
         }

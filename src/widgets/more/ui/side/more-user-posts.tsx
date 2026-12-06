@@ -2,9 +2,9 @@
 
 import { MessageCircle, ThumbsUp } from 'lucide-react'
 import { useState } from 'react'
-import { MoreUserPostDetailModal } from '../modal/more-user-post-detail-modal'
 import type { UsersMePostsResponseType } from '@/entities/user/model/types'
 import { useUsersMePostsListHook } from '@/entities/user/model/use-users-me-posts-list-hook'
+import { BoardPostDetailModal } from '@/features/board'
 import { formatRelativeDate } from '@/shared/lib/format'
 import { useIntersectionObserver } from '@/shared/model'
 import { Text } from '@/shared/ui/override/text'
@@ -93,7 +93,7 @@ export const MoreUserPosts = () => {
         </div>
       )}
 
-      <MoreUserPostDetailModal
+      <BoardPostDetailModal
         open={selectedPostId !== null}
         postId={selectedPostId}
         categoryName={selectedCategoryName}
