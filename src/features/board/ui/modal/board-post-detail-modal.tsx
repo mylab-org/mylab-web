@@ -1,13 +1,23 @@
 'use client'
 
-import { useQuery } from '@tanstack/react-query'
-import { MessageCircle, ThumbsUp } from 'lucide-react'
-import { getBoardDetail } from '@/entities/board/api/get-board-detail'
-import { QUERY_KEYS } from '@/shared/api/query-key'
-import { formatDateTime } from '@/shared/lib/format'
-import { Avatar } from '@/shared/ui/override/avatar'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/shared/ui/override/dialog'
+import { X } from 'lucide-react'
+import { BoardPostDetailContent } from './board-post-detail-content'
+import { BoardPostDetailEditDialog } from './board-post-detail-edit-dialog'
+import { BoardPostDetailHeader } from './board-post-detail-header'
+import { BoardPostDetailLikeActions } from './board-post-detail-like-actions'
+import { BoardPostDetailMoreMenu } from './board-post-detail-more-menu'
+import { useBoardPostDetailModalHook } from '../../model/use-board-post-detail-modal-hook'
+import { cn } from '@/shared/lib'
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/shared/ui/override/dialog'
 import { Text } from '@/shared/ui/override/text'
+import { DialogPortal } from '@/shared/ui/shadcn/dialog'
 
 type Props = {
   open: boolean
@@ -18,81 +28,127 @@ type Props = {
   onOpenChange: (open: boolean) => void
 }
 
-const formatSafeDateTime = (value?: string) => {
-  if (!value) return null
-  try {
-    return formatDateTime(value)
-  } catch {
-    return null
-  }
-}
-
 export const BoardPostDetailModal = ({ open, postId, categoryName, hideComments = false, onOpenChange }: Props) => {
   const {
-    data: post,
+    post,
     isPending,
     isError,
-  } = useQuery({
-    queryKey: QUERY_KEYS.BOARD.DETAIL(postId ?? 0),
-    queryFn: () => getBoardDetail(postId as number),
-    enabled: open && postId !== null,
-  })
+    isEditOpen,
+    isConfirmOpen,
+    isLikePending,
+    isDeletePending,
+    createdAtLabel,
+    handleDetailOpenChange,
+    handleEditOpenChange,
+    openEdit,
+    handleToggleLike,
+    handleCommentAdded,
+    handleDeletePost,
+    handleEditSuccess,
+  } = useBoardPostDetailModalHook({ open, postId, onOpenChange })
 
-  const createdAtLabel = formatSafeDateTime(post?.createdAt)
+  const moreMenu = post?.isMine ? (
+    <BoardPostDetailMoreMenu onEdit={openEdit} onDelete={handleDeletePost} isDeletePending={isDeletePending} />
+  ) : undefined
+
+  const likeActions = post ? (
+    <BoardPostDetailLikeActions
+      post={post}
+      hideComments={hideComments}
+      isLikePending={isLikePending}
+      onToggleLike={handleToggleLike}
+    />
+  ) : null
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent showCloseButton className={'flex max-h-[85vh] flex-col sm:max-w-[560px]'}>
-        <DialogHeader className={'shrink-0'}>
-          <DialogTitle className={'pr-8 text-left'}>{post?.title ?? '게시글 상세'}</DialogTitle>
-          <DialogDescription className={'sr-only'}>게시글 상세 내용입니다.</DialogDescription>
-        </DialogHeader>
+    <>
+      <Dialog open={open} onOpenChange={handleDetailOpenChange}>
+        <DialogPortal>
+          <DialogClose asChild>
+            <button
+              type={'button'}
+              aria-label={'닫기'}
+              className={cn(
+                'fixed top-2 right-2 z-[60] flex h-10 w-10 cursor-pointer items-center justify-center rounded-full',
+                'text-black transition-colors',
+              )}
+            >
+              <X className={'h-5 w-5'} />
+            </button>
+          </DialogClose>
+        </DialogPortal>
 
-        <div className={'flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto'}>
-          {isPending && <Text className={'text-subtle-foreground! text-[13px]'}>불러오는 중...</Text>}
-          {isError && <Text className={'text-error! text-[13px]'}>게시글을 불러오지 못했습니다.</Text>}
+        <DialogContent
+          showCloseButton={false}
+          className={'flex h-[min(720px,85vh)] max-h-[85vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[920px]'}
+          onPointerDownOutside={event => {
+            const target = event.target
+            if (target instanceof Element && target.closest('[data-slot="dropdown-menu-content"]')) {
+              event.preventDefault()
+              return
+            }
+            if (isEditOpen || isConfirmOpen) {
+              event.preventDefault()
+            }
+          }}
+          onInteractOutside={event => {
+            const target = event.target
+            if (target instanceof Node && !target.isConnected) {
+              event.preventDefault()
+              return
+            }
+            if (target instanceof Element && target.closest('[data-slot="dropdown-menu-content"]')) {
+              event.preventDefault()
+              return
+            }
+            if (isEditOpen || isConfirmOpen) {
+              event.preventDefault()
+            }
+          }}
+        >
+          <DialogHeader className={'sr-only'}>
+            <DialogTitle>{post?.title ?? '게시글 상세'}</DialogTitle>
+            <DialogDescription>게시글 상세 내용입니다.</DialogDescription>
+          </DialogHeader>
+
+          {isPending && (
+            <div className={'px-5 py-8'}>
+              <Text className={'text-subtle-foreground! text-[13px]'}>불러오는 중...</Text>
+            </div>
+          )}
+          {isError && (
+            <div className={'px-5 py-8'}>
+              <Text className={'text-error! text-[13px]'}>게시글을 불러오지 못했습니다.</Text>
+            </div>
+          )}
+
           {post && (
             <>
-              <div className={'flex flex-wrap items-center gap-x-2 gap-y-1'}>
-                {categoryName && <Text className={'text-brand! text-[12px] font-semibold'}>{categoryName}</Text>}
-                {createdAtLabel && <Text className={'text-subtle-foreground! text-[12px]'}>{createdAtLabel}</Text>}
-              </div>
-
-              <Avatar
-                src={'/test.png'}
-                alt={'profile'}
-                width={16}
-                height={16}
-                className={'gap-1.25'}
-                imgClassName={'h-4 w-4 rounded-full lg:h-5 lg:w-5'}
-              >
-                <Text className={'text-[10px] font-medium text-gray-400! lg:text-[12px]'}>
-                  {post.author.name} 님이 남긴 글 {!post.isAnonymous && `· ${post.author.labName}`}
-                </Text>
-              </Avatar>
-
-              <Text className={'text-foreground! text-[14px] leading-6 font-normal whitespace-pre-wrap md:text-[15px]'}>
-                {post.content}
-              </Text>
-
-              <div
-                className={'text-subtle-foreground! border-border flex items-center gap-4 border-t pt-3 text-[12px]'}
-              >
-                <span className={'flex items-center gap-1'}>
-                  <ThumbsUp className={'h-3.5 w-3.5'} />
-                  좋아요 {post.likeCount}
-                </span>
-                {!hideComments && (
-                  <span className={'flex items-center gap-1'}>
-                    <MessageCircle className={'h-3.5 w-3.5'} />
-                    댓글 {post.commentCount}
-                  </span>
-                )}
-              </div>
+              <BoardPostDetailHeader
+                post={post}
+                categoryName={categoryName}
+                createdAtLabel={createdAtLabel}
+                moreMenu={moreMenu}
+              />
+              <BoardPostDetailContent
+                post={post}
+                hideComments={hideComments}
+                likeActions={likeActions}
+                onCommentAdded={handleCommentAdded}
+              />
             </>
           )}
-        </div>
-      </DialogContent>
-    </Dialog>
+        </DialogContent>
+      </Dialog>
+
+      {post && (
+        <BoardPostDetailEditDialog
+          open={isEditOpen}
+          post={post}
+          onOpenChange={handleEditOpenChange}
+          onSuccess={handleEditSuccess}
+        />
+      )}
+    </>
   )
 }
