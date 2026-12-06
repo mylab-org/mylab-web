@@ -97,6 +97,7 @@ export const MoreUserPosts = () => {
         open={selectedPostId !== null}
         postId={selectedPostId}
         categoryName={selectedCategoryName}
+        hideComments={Boolean(selectedCategoryName?.replace(/\s/g, '').includes('공지사항'))}
         onOpenChange={open => {
           if (!open) {
             setSelectedPostId(null)
