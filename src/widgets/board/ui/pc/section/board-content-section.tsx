@@ -33,6 +33,7 @@ export const BoardContentSection = ({ variant = 'pc' }: BoardContentSectionProps
   )
   const categoryName = currentCategory?.category_name
   const canWrite = currentCategory?.canWrite === true
+  const hideComments = Boolean(categoryName?.replace(/\s/g, '').includes('공지사항'))
 
   useEffect(() => {
     if (!canWrite) setIsPostFormOpen(false)
@@ -60,7 +61,7 @@ export const BoardContentSection = ({ variant = 'pc' }: BoardContentSectionProps
       {canWrite && isPostFormOpen && <BoardCreateForm onClose={() => setIsPostFormOpen(false)} />}
 
       <div className={'flex flex-1 flex-col gap-3'}>
-        <BoardItemSection onWriteClick={canWrite ? openWriteForm : undefined} />
+        <BoardItemSection onWriteClick={canWrite ? openWriteForm : undefined} hideComments={hideComments} />
       </div>
     </section>
   )

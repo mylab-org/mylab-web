@@ -38,10 +38,12 @@ export const BoardItemNav = ({
           <Text className={'text-[10px] text-slate-400 lg:text-[12px]'}>{post.likeCount}</Text>
         </button>
 
-        <button type="button" onClick={commentFn} className={'flex cursor-pointer items-center gap-1.25'}>
-          <MessageCircleMore className={'h-4 w-4 text-slate-400 lg:h-5 lg:w-5'} />
-          <Text className={'text-[10px] text-slate-400 lg:text-[12px]'}>{post.commentCount}</Text>
-        </button>
+        {commentFn && (
+          <button type="button" onClick={commentFn} className={'flex cursor-pointer items-center gap-1.25'}>
+            <MessageCircleMore className={'h-4 w-4 text-slate-400 lg:h-5 lg:w-5'} />
+            <Text className={'text-[10px] text-slate-400 lg:text-[12px]'}>{post.commentCount}</Text>
+          </button>
+        )}
 
         {post.isMine && (
           <>

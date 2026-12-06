@@ -45,6 +45,7 @@ export const PcHeader = () => {
         open={selectedNotice !== null}
         postId={selectedNotice?.id ?? null}
         categoryName={selectedNotice ? NOTICE_SOURCE_TAG[selectedNotice.source].label : undefined}
+        hideComments
         onOpenChange={open => {
           if (!open) setSelectedNotice(null)
         }}

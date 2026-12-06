@@ -113,9 +113,11 @@ const BoardFeedSkeleton = () => (
 
 type BoardItemSectionProps = {
   onWriteClick?: () => void
+  /** 공지 카테고리 등 댓글 비허용 */
+  hideComments?: boolean
 }
 
-export const BoardItemSection = ({ onWriteClick }: BoardItemSectionProps) => {
+export const BoardItemSection = ({ onWriteClick, hideComments = false }: BoardItemSectionProps) => {
   const {
     posts,
     isPending,
@@ -177,14 +179,14 @@ export const BoardItemSection = ({ onWriteClick }: BoardItemSectionProps) => {
             <BoardItem post={post} />
             <BoardItemNav
               post={post}
-              commentFn={() => toggleComment(post.id)}
+              commentFn={hideComments ? undefined : () => toggleComment(post.id)}
               updateFn={() => setEditingPost(post)}
               deleteFn={() => handleDeleteBoardItem(post.id)}
               isDeletePending={isDeletePending}
               likeFn={post.isLiked ? () => handleDeleteBoardItemLike(post.id) : () => handlePostBoardItemLike(post.id)}
               isLikePending={isLikePending}
             />
-            {isCommentOpen && <BoardPostComments post={post} />}
+            {!hideComments && isCommentOpen && <BoardPostComments post={post} />}
           </article>
         )
       })}

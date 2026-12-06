@@ -13,6 +13,8 @@ type Props = {
   open: boolean
   postId: number | null
   categoryName?: string
+  /** 공지 등 댓글 비허용 게시글 */
+  hideComments?: boolean
   onOpenChange: (open: boolean) => void
 }
 
@@ -25,7 +27,7 @@ const formatSafeDateTime = (value?: string) => {
   }
 }
 
-export const BoardPostDetailModal = ({ open, postId, categoryName, onOpenChange }: Props) => {
+export const BoardPostDetailModal = ({ open, postId, categoryName, hideComments = false, onOpenChange }: Props) => {
   const {
     data: post,
     isPending,
@@ -80,10 +82,12 @@ export const BoardPostDetailModal = ({ open, postId, categoryName, onOpenChange 
                   <ThumbsUp className={'h-3.5 w-3.5'} />
                   좋아요 {post.likeCount}
                 </span>
-                <span className={'flex items-center gap-1'}>
-                  <MessageCircle className={'h-3.5 w-3.5'} />
-                  댓글 {post.commentCount}
-                </span>
+                {!hideComments && (
+                  <span className={'flex items-center gap-1'}>
+                    <MessageCircle className={'h-3.5 w-3.5'} />
+                    댓글 {post.commentCount}
+                  </span>
+                )}
               </div>
             </>
           )}
