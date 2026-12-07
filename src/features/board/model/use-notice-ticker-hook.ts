@@ -4,12 +4,12 @@ import { useQueries, useQuery } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { getBoardCategory } from '@/entities/board/api/get-board-category'
 import { getBoardList } from '@/entities/board/api/get-board-list'
+import { isNoticeCategoryName } from '@/entities/board/lib/notice-category'
 import type { NoticeSource, NoticeTickerItem } from '@/entities/notice/model/types'
 import { useUsersMeHook } from '@/entities/user'
 import { QUERY_KEYS } from '@/shared/api/query-key'
 import { BASE_PATHS } from '@/shared/constant/routes'
 
-const isNoticeName = (name: string) => name.replace(/\s/g, '').includes('공지')
 const TICKER_LIMIT = 8
 
 export const useNoticeTickerHook = () => {
@@ -23,8 +23,8 @@ export const useNoticeTickerHook = () => {
     enabled: labId !== undefined,
   })
 
-  const serviceNotice = boardCategory?.service.find(menu => isNoticeName(menu.category_name))
-  const labNotice = boardCategory?.lab.find(menu => isNoticeName(menu.category_name))
+  const serviceNotice = boardCategory?.service.find(menu => isNoticeCategoryName(menu.category_name))
+  const labNotice = boardCategory?.lab.find(menu => isNoticeCategoryName(menu.category_name))
   const serviceCategoryId = serviceNotice ? Number(serviceNotice.category_id) : undefined
   const labCategoryId = labNotice ? Number(labNotice.category_id) : undefined
 
@@ -81,5 +81,7 @@ export const useNoticeTickerHook = () => {
     goToNoticeBoard,
     canGoToNoticeBoard: (source: NoticeSource) =>
       source === 'lab' ? labCategoryId !== undefined : serviceCategoryId !== undefined,
+    serviceCategoryId,
+    labCategoryId,
   }
 }

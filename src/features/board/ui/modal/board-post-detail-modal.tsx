@@ -25,10 +25,19 @@ type Props = {
   categoryName?: string
   /** 공지 등 댓글 비허용 게시글 */
   hideComments?: boolean
+  /** 마이랩 공지 등 수정·삭제 비허용 */
+  hideManageActions?: boolean
   onOpenChange: (open: boolean) => void
 }
 
-export const BoardPostDetailModal = ({ open, postId, categoryName, hideComments = false, onOpenChange }: Props) => {
+export const BoardPostDetailModal = ({
+  open,
+  postId,
+  categoryName,
+  hideComments = false,
+  hideManageActions = false,
+  onOpenChange,
+}: Props) => {
   const {
     post,
     isPending,
@@ -47,9 +56,10 @@ export const BoardPostDetailModal = ({ open, postId, categoryName, hideComments 
     handleEditSuccess,
   } = useBoardPostDetailModalHook({ open, postId, onOpenChange })
 
-  const moreMenu = post?.isMine ? (
-    <EditDeleteMoreMenu onEdit={openEdit} onDelete={handleDeletePost} isDeletePending={isDeletePending} />
-  ) : undefined
+  const moreMenu =
+    post?.isMine && !hideManageActions ? (
+      <EditDeleteMoreMenu onEdit={openEdit} onDelete={handleDeletePost} isDeletePending={isDeletePending} />
+    ) : undefined
 
   const likeActions = post ? (
     <BoardPostDetailLikeActions

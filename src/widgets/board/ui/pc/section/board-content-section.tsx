@@ -5,6 +5,7 @@ import { Pencil } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { BoardItemSection } from './board-item-section'
 import { getBoardCategory } from '@/entities/board/api/get-board-category'
+import { isNoticeCategoryName } from '@/entities/board/lib/notice-category'
 import { useUsersMeHook } from '@/entities/user'
 import { BoardCreateForm, useBoardCategoryIdHook } from '@/features/board'
 import { QUERY_KEYS } from '@/shared/api/query-key'
@@ -33,7 +34,13 @@ export const BoardContentSection = ({ variant = 'pc' }: BoardContentSectionProps
   )
   const categoryName = currentCategory?.category_name
   const canWrite = currentCategory?.canWrite === true
-  const hideComments = Boolean(categoryName?.replace(/\s/g, '').includes('공지사항'))
+  const hideComments = Boolean(categoryName && isNoticeCategoryName(categoryName))
+  /** 마이랩(서비스) 공지는 수정·삭제 불가 */
+  const hideManageActions = Boolean(
+    boardCategory?.service.some(
+      menu => Number(menu.category_id) === categoryId && isNoticeCategoryName(menu.category_name),
+    ),
+  )
 
   useEffect(() => {
     if (!canWrite) setIsPostFormOpen(false)
@@ -61,7 +68,11 @@ export const BoardContentSection = ({ variant = 'pc' }: BoardContentSectionProps
       {canWrite && isPostFormOpen && <BoardCreateForm onClose={() => setIsPostFormOpen(false)} />}
 
       <div className={'flex flex-1 flex-col gap-3'}>
-        <BoardItemSection onWriteClick={canWrite ? openWriteForm : undefined} hideComments={hideComments} />
+        <BoardItemSection
+          onWriteClick={canWrite ? openWriteForm : undefined}
+          hideComments={hideComments}
+          hideManageActions={hideManageActions}
+        />
       </div>
     </section>
   )

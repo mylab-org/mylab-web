@@ -2,9 +2,10 @@
 
 import { MessageCircle, ThumbsUp } from 'lucide-react'
 import { useState } from 'react'
+import { isNoticeCategoryName } from '@/entities/board/lib/notice-category'
 import type { UsersMePostsResponseType } from '@/entities/user/model/types'
 import { useUsersMePostsListHook } from '@/entities/user/model/use-users-me-posts-list-hook'
-import { BoardPostDetailModal } from '@/features/board'
+import { BoardPostDetailModal, useNoticeTickerHook } from '@/features/board'
 import { formatRelativeDate } from '@/shared/lib/format'
 import { useIntersectionObserver } from '@/shared/model'
 import { Text } from '@/shared/ui/override/text'
@@ -46,6 +47,8 @@ const PostRow = ({ post, onClick }: PostRowProps) => {
 export const MoreUserPosts = () => {
   const [selectedPostId, setSelectedPostId] = useState<number | null>(null)
   const [selectedCategoryName, setSelectedCategoryName] = useState<string | undefined>()
+  const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null)
+  const { serviceCategoryId } = useNoticeTickerHook()
   const { posts, isPending, isError, handleFetchNextPage, hasNextPage, isFetchingNextPage } = useUsersMePostsListHook()
 
   const nextPageTriggerRef = useIntersectionObserver<HTMLDivElement>({
@@ -83,6 +86,7 @@ export const MoreUserPosts = () => {
               onClick={() => {
                 setSelectedPostId(post.id)
                 setSelectedCategoryName(post.categoryName)
+                setSelectedCategoryId(post.categoryId)
               }}
             />
           ))}
@@ -97,11 +101,13 @@ export const MoreUserPosts = () => {
         open={selectedPostId !== null}
         postId={selectedPostId}
         categoryName={selectedCategoryName}
-        hideComments={Boolean(selectedCategoryName?.replace(/\s/g, '').includes('공지사항'))}
+        hideComments={Boolean(selectedCategoryName && isNoticeCategoryName(selectedCategoryName))}
+        hideManageActions={selectedCategoryId !== null && selectedCategoryId === serviceCategoryId}
         onOpenChange={open => {
           if (!open) {
             setSelectedPostId(null)
             setSelectedCategoryName(undefined)
+            setSelectedCategoryId(null)
           }
         }}
       />

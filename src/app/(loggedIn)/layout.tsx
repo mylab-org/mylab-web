@@ -1,6 +1,8 @@
 import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query'
 import { headers } from 'next/headers'
+import { prefetchNoticeTickerServer } from '@/entities/board/model/prefetch-notice-ticker-server'
 import { getUsersMeServer } from '@/entities/user/api/get-users-me-server'
+import type { UsersMeResponseType } from '@/entities/user/model/types'
 import { QUERY_KEYS } from '@/shared/api/query-key'
 import { SideWrapper } from '@/shared/ui/template/side-wrapper'
 import { PageFooter } from '@/widgets/layout/footer'
@@ -20,6 +22,12 @@ export default async function MainLayout({
     queryKey: QUERY_KEYS.USERS.ROOT,
     queryFn: getUsersMeServer,
   })
+
+  const me = queryClient.getQueryData<UsersMeResponseType>(QUERY_KEYS.USERS.ROOT)
+  const labId = me?.lab?.labId
+  if (labId !== undefined) {
+    await prefetchNoticeTickerServer(queryClient, labId).catch(() => undefined)
+  }
 
   if (/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) {
     return (

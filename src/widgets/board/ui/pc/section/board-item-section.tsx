@@ -116,9 +116,15 @@ type BoardItemSectionProps = {
   onWriteClick?: () => void
   /** 공지 카테고리 등 댓글 비허용 */
   hideComments?: boolean
+  /** 마이랩 공지 등 수정·삭제 비허용 */
+  hideManageActions?: boolean
 }
 
-export const BoardItemSection = ({ onWriteClick, hideComments = false }: BoardItemSectionProps) => {
+export const BoardItemSection = ({
+  onWriteClick,
+  hideComments = false,
+  hideManageActions = false,
+}: BoardItemSectionProps) => {
   const {
     posts,
     isPending,
@@ -180,7 +186,7 @@ export const BoardItemSection = ({ onWriteClick, hideComments = false }: BoardIt
             <BoardItem
               post={post}
               moreMenu={
-                post.isMine ? (
+                post.isMine && !hideManageActions ? (
                   <EditDeleteMoreMenu
                     onEdit={() => setEditingPost(post)}
                     onDelete={() => handleDeleteBoardItem(post.id)}
