@@ -6,7 +6,7 @@ import { useUsersMeHook } from '@/entities/user'
 import { isProfessorOrLabLeader } from '@/shared/lib/lab'
 import { useSideModalStore } from '@/shared/store/useSideModalStore'
 
-const TOP_ROW_NAMES = new Set(['공지사항', '연구 자료'])
+const TOP_ROW_NAMES = new Set(['연구 자료', '비품 관리'])
 
 export const LabMenuWrapper = () => {
   const openSideModal = useSideModalStore(state => state.openSideModal)

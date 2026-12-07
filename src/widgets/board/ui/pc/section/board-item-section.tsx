@@ -9,6 +9,7 @@ import { BoardItemNav } from '@/features/board'
 import { CommentAddForm, CommentUpdateForm } from '@/features/comment'
 import { cn } from '@/shared/lib'
 import { useIntersectionObserver } from '@/shared/model'
+import { EditDeleteMoreMenu } from '@/shared/ui/override/edit-delete-more-menu'
 import { SkeletonCard, SkeletonLine, SkeletonTitle } from '@/shared/ui/override/skeleton'
 import { Text } from '@/shared/ui/override/text'
 import { useBoardCommentHook } from '@/widgets/board/model/use-board-comment-hook'
@@ -113,9 +114,17 @@ const BoardFeedSkeleton = () => (
 
 type BoardItemSectionProps = {
   onWriteClick?: () => void
+  /** 공지 카테고리 등 댓글 비허용 */
+  hideComments?: boolean
+  /** 마이랩 공지 등 수정·삭제 비허용 */
+  hideManageActions?: boolean
 }
 
-export const BoardItemSection = ({ onWriteClick }: BoardItemSectionProps) => {
+export const BoardItemSection = ({
+  onWriteClick,
+  hideComments = false,
+  hideManageActions = false,
+}: BoardItemSectionProps) => {
   const {
     posts,
     isPending,
@@ -174,17 +183,25 @@ export const BoardItemSection = ({ onWriteClick }: BoardItemSectionProps) => {
               isCommentOpen && 'border-brand/20',
             )}
           >
-            <BoardItem post={post} />
+            <BoardItem
+              post={post}
+              moreMenu={
+                post.isMine && !hideManageActions ? (
+                  <EditDeleteMoreMenu
+                    onEdit={() => setEditingPost(post)}
+                    onDelete={() => handleDeleteBoardItem(post.id)}
+                    isDeletePending={isDeletePending}
+                  />
+                ) : undefined
+              }
+            />
             <BoardItemNav
               post={post}
-              commentFn={() => toggleComment(post.id)}
-              updateFn={() => setEditingPost(post)}
-              deleteFn={() => handleDeleteBoardItem(post.id)}
-              isDeletePending={isDeletePending}
+              commentFn={hideComments ? undefined : () => toggleComment(post.id)}
               likeFn={post.isLiked ? () => handleDeleteBoardItemLike(post.id) : () => handlePostBoardItemLike(post.id)}
               isLikePending={isLikePending}
             />
-            {isCommentOpen && <BoardPostComments post={post} />}
+            {!hideComments && isCommentOpen && <BoardPostComments post={post} />}
           </article>
         )
       })}

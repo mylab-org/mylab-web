@@ -1,4 +1,5 @@
 export { LabMenuWrapper } from './ui/menu/lab-menu-wrapper'
+export { NoticeMobileEntryBanner } from './ui/mobile/notice-mobile-entry-banner'
 export { LabMobileTopSection } from './ui/mobile/section/lab-mobile-top-section'
 export { LabMobileCenterSection } from './ui/mobile/section/lab-mobile-center-section'
 export { LabScheduleSection } from './ui/pc/section/lab-schedule-section'

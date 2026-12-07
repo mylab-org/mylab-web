@@ -1,6 +1,7 @@
 export type BoardCategoryItemType = {
   category_id: string
   category_name: string
+  canWrite: boolean
 }
 
 export type BoardCategoryResponseType = {

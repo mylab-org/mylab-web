@@ -1,21 +1,13 @@
 import { SideData } from '../ui/side/side-data'
 import { SideManagement } from '../ui/side/side-management'
-import { SideNotice } from '../ui/side/side-notice'
 import { SideRental } from '../ui/side/side-rental'
 import { SideRequest } from '../ui/side/side-request'
 import DataIcon from '@/../public/icon/icon_main_data.svg'
 import ManagementIcon from '@/../public/icon/icon_main_management.svg'
-import NoticeIcon from '@/../public/icon/icon_main_notice.svg'
 import PostIcon from '@/../public/icon/icon_main_post.svg'
 import RentalIcon from '@/../public/icon/icon_main_rental.svg'
 
 export const LAB_NAV = [
-  {
-    name: '공지사항',
-    Icon: NoticeIcon,
-    isAdmin: false,
-    content: SideNotice,
-  },
   {
     name: '연구 자료',
     Icon: DataIcon,

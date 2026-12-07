@@ -1,4 +1,6 @@
 export { BoardCreateForm } from './ui/board-create-form'
 export { useBoardCategoryIdHook } from './model/use-board-category-id-hook'
+export { useNoticeTickerHook } from './model/use-notice-ticker-hook'
 export { DEFAULT_BOARD_CATEGORY_ID } from './model/constants'
 export { BoardItemNav } from './ui/board-item-nav'
+export { BoardPostDetailModal } from './ui/modal/board-post-detail-modal'
