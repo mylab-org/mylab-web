@@ -9,6 +9,7 @@ import { BoardItemNav } from '@/features/board'
 import { CommentAddForm, CommentUpdateForm } from '@/features/comment'
 import { cn } from '@/shared/lib'
 import { useIntersectionObserver } from '@/shared/model'
+import { EditDeleteMoreMenu } from '@/shared/ui/override/edit-delete-more-menu'
 import { SkeletonCard, SkeletonLine, SkeletonTitle } from '@/shared/ui/override/skeleton'
 import { Text } from '@/shared/ui/override/text'
 import { useBoardCommentHook } from '@/widgets/board/model/use-board-comment-hook'
@@ -176,13 +177,21 @@ export const BoardItemSection = ({ onWriteClick, hideComments = false }: BoardIt
               isCommentOpen && 'border-brand/20',
             )}
           >
-            <BoardItem post={post} />
+            <BoardItem
+              post={post}
+              moreMenu={
+                post.isMine ? (
+                  <EditDeleteMoreMenu
+                    onEdit={() => setEditingPost(post)}
+                    onDelete={() => handleDeleteBoardItem(post.id)}
+                    isDeletePending={isDeletePending}
+                  />
+                ) : undefined
+              }
+            />
             <BoardItemNav
               post={post}
               commentFn={hideComments ? undefined : () => toggleComment(post.id)}
-              updateFn={() => setEditingPost(post)}
-              deleteFn={() => handleDeleteBoardItem(post.id)}
-              isDeletePending={isDeletePending}
               likeFn={post.isLiked ? () => handleDeleteBoardItemLike(post.id) : () => handlePostBoardItemLike(post.id)}
               isLikePending={isLikePending}
             />
