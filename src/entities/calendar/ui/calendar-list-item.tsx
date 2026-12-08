@@ -1,7 +1,10 @@
+'use client'
+
 import { CalendarIcon, MapPinIcon } from 'lucide-react'
 import { formatEventPeriod } from '../lib/date'
 import { CALENDAR_TYPE } from '@/shared/constant/tag'
 import { cn } from '@/shared/lib'
+import { EditDeleteMoreMenu } from '@/shared/ui/override/edit-delete-more-menu'
 import { Tag } from '@/shared/ui/override/tag'
 import { Text } from '@/shared/ui/override/text'
 import type { CalendarEvent } from '../model/types'
@@ -34,7 +37,17 @@ export const CalendarListItem = ({ event, className, onClick }: CalendarListItem
       )}
     >
       <div className={'flex flex-col gap-1.5'}>
-        <span className={cn('w-fit rounded-full px-2.5 py-1 text-[11px] font-semibold', BG, TC)}>{NAME}</span>
+        <div className={'flex items-start justify-between gap-2'}>
+          <span className={cn('w-fit rounded-full px-2.5 py-1 text-[11px] font-semibold', BG, TC)}>{NAME}</span>
+          <div
+            className={'shrink-0'}
+            onClick={event => event.stopPropagation()}
+            onKeyDown={event => event.stopPropagation()}
+            onPointerDown={event => event.stopPropagation()}
+          >
+            <EditDeleteMoreMenu onEdit={() => undefined} onDelete={() => undefined} />
+          </div>
+        </div>
         <Text className={'line-clamp-1 text-[15px] font-bold'}>{title}</Text>
       </div>
 
