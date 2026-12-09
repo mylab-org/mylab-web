@@ -13,9 +13,11 @@ interface CalendarListItemProps {
   event: CalendarEvent
   className?: string
   onClick?: () => void
+  onEdit?: () => void
+  onDelete?: () => void
 }
 
-export const CalendarListItem = ({ event, className, onClick }: CalendarListItemProps) => {
+export const CalendarListItem = ({ event, className, onClick, onEdit, onDelete }: CalendarListItemProps) => {
   const { type, title, place, members } = event
   const { NAME, BG, TC } = CALENDAR_TYPE[type]
 
@@ -25,9 +27,9 @@ export const CalendarListItem = ({ event, className, onClick }: CalendarListItem
       role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}
       onClick={onClick}
-      onKeyDown={event => {
-        if (!onClick || (event.key !== 'Enter' && event.key !== ' ')) return
-        event.preventDefault()
+      onKeyDown={keyEvent => {
+        if (!onClick || (keyEvent.key !== 'Enter' && keyEvent.key !== ' ')) return
+        keyEvent.preventDefault()
         onClick()
       }}
       className={cn(
@@ -41,11 +43,11 @@ export const CalendarListItem = ({ event, className, onClick }: CalendarListItem
           <span className={cn('w-fit rounded-full px-2.5 py-1 text-[11px] font-semibold', BG, TC)}>{NAME}</span>
           <div
             className={'shrink-0'}
-            onClick={event => event.stopPropagation()}
-            onKeyDown={event => event.stopPropagation()}
-            onPointerDown={event => event.stopPropagation()}
+            onClick={clickEvent => clickEvent.stopPropagation()}
+            onKeyDown={keyEvent => keyEvent.stopPropagation()}
+            onPointerDown={pointerEvent => pointerEvent.stopPropagation()}
           >
-            <EditDeleteMoreMenu onEdit={() => undefined} onDelete={() => undefined} />
+            <EditDeleteMoreMenu onEdit={() => onEdit?.()} onDelete={() => onDelete?.()} />
           </div>
         </div>
         <Text className={'line-clamp-1 text-[15px] font-bold'}>{title}</Text>
