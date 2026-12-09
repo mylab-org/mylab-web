@@ -48,6 +48,7 @@ export const CalendarBoardSection = () => {
           onClearSelectedDate={() => setSelectedDate(null)}
           onAddSchedule={() => openRegisterModal('CONFERENCE')}
           isPending={isPending}
+          members={members}
         />
       </div>
     </div>

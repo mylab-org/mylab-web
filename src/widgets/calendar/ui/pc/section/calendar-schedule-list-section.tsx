@@ -1,8 +1,12 @@
 'use client'
 
 import { PlusIcon } from 'lucide-react'
+import { useState } from 'react'
+import { useCalendarEditModal } from '../../../model/use-calendar-edit-modal'
 import { CalendarListItem, formatDateLabel, toDateKey } from '@/entities/calendar'
 import type { CalendarEvent } from '@/entities/calendar'
+import type { LabsMembersResponseType } from '@/entities/labs/model/types'
+import { CalendarScheduleDetailModal } from '@/features/calendar'
 import { CARD_SHADOW } from '@/shared/constant/skeleton'
 import { cn } from '@/shared/lib'
 import { Text } from '@/shared/ui/override/text'
@@ -13,6 +17,7 @@ interface CalendarScheduleListSectionProps {
   onClearSelectedDate: () => void
   onAddSchedule: () => void
   isPending: boolean
+  members: LabsMembersResponseType[]
   className?: string
 }
 
@@ -22,8 +27,12 @@ export const CalendarScheduleListSection = ({
   onClearSelectedDate,
   onAddSchedule,
   isPending,
+  members,
   className,
 }: CalendarScheduleListSectionProps) => {
+  const [detailEvent, setDetailEvent] = useState<CalendarEvent | null>(null)
+  const { openEditModal } = useCalendarEditModal(members)
+
   return (
     <section className={cn(`bg-card flex flex-col gap-4 rounded-[20px] p-5 ${CARD_SHADOW}`, className)}>
       <div className={'flex items-center justify-between gap-2'}>
@@ -59,9 +68,25 @@ export const CalendarScheduleListSection = ({
         ) : events.length === 0 ? (
           <Text className={'text-subtle-foreground py-8 text-center text-[14px]'}>등록된 일정이 없습니다</Text>
         ) : (
-          events.map(event => <CalendarListItem key={event.key} event={event} />)
+          events.map(event => (
+            <CalendarListItem
+              key={event.key}
+              event={event}
+              onClick={event.type === 'CONFERENCE' ? () => setDetailEvent(event) : undefined}
+              onEdit={() => openEditModal(event)}
+              onDelete={() => undefined}
+            />
+          ))
         )}
       </div>
+
+      <CalendarScheduleDetailModal
+        open={detailEvent !== null}
+        event={detailEvent}
+        onOpenChange={open => {
+          if (!open) setDetailEvent(null)
+        }}
+      />
     </section>
   )
 }

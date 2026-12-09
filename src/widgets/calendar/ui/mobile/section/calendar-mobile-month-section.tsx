@@ -1,10 +1,14 @@
 'use client'
 
+import { useState } from 'react'
 import { useCalendarBoardHook } from '../../../model/use-calendar-board-hook'
+import { useCalendarEditModal } from '../../../model/use-calendar-edit-modal'
 import { useCalendarRegisterModal } from '../../../model/use-calendar-register-modal'
 import { CalendarAddMenu } from '../../menu/calendar-add-menu'
 import { CalendarMonthWrapper } from '../../month/calendar-month-wrapper'
 import { CalendarListItem, formatDateLabel, toDateKey } from '@/entities/calendar'
+import type { CalendarEvent } from '@/entities/calendar'
+import { CalendarScheduleDetailModal } from '@/features/calendar'
 import { Text } from '@/shared/ui/override/text'
 
 export const CalendarMobileMonthSection = () => {
@@ -25,7 +29,9 @@ export const CalendarMobileMonthSection = () => {
     goToday,
   } = useCalendarBoardHook()
 
+  const [detailEvent, setDetailEvent] = useState<CalendarEvent | null>(null)
   const { openRegisterModal } = useCalendarRegisterModal(members)
+  const { openEditModal } = useCalendarEditModal(members)
 
   return (
     <section className={'flex flex-1 flex-col gap-4'}>
@@ -66,9 +72,25 @@ export const CalendarMobileMonthSection = () => {
         ) : listEvents.length === 0 ? (
           <Text className={'text-subtle-foreground py-8 text-center text-[14px]'}>등록된 일정이 없습니다</Text>
         ) : (
-          listEvents.map(event => <CalendarListItem key={event.key} event={event} />)
+          listEvents.map(event => (
+            <CalendarListItem
+              key={event.key}
+              event={event}
+              onClick={event.type === 'CONFERENCE' ? () => setDetailEvent(event) : undefined}
+              onEdit={() => openEditModal(event)}
+              onDelete={() => undefined}
+            />
+          ))
         )}
       </div>
+
+      <CalendarScheduleDetailModal
+        open={detailEvent !== null}
+        event={detailEvent}
+        onOpenChange={open => {
+          if (!open) setDetailEvent(null)
+        }}
+      />
     </section>
   )
 }
