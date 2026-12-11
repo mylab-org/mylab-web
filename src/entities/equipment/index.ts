@@ -16,5 +16,10 @@ export type {
   EquipmentResponseType,
   EquipmentRequestResponseType,
   EquipmentRequestStatusType,
+  EquipmentRequestCreatePayloadType,
+  EquipmentRequestReviewPayloadType,
+  EquipmentCreatePayloadType,
+  EquipmentUpdatePayloadType,
+  RentalPayloadType,
   RentalResponseType,
 } from './model/types'

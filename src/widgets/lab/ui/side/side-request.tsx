@@ -27,7 +27,7 @@ export const SideRequest = () => {
         비품 신청하기
       </Button>
       <SideBottomWrapper isOpen={isOpen} onClose={() => setIsOpen(false)}>
-        <SideRequestPost />
+        <SideRequestPost onSuccess={() => setIsOpen(false)} />
       </SideBottomWrapper>
     </div>
   )

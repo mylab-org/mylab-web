@@ -86,6 +86,12 @@ export const axiosPatch = async <TRes, TReq = void>(url: string, body?: TReq, op
   return requestApi<TRes, TReq>({ url, method: 'PATCH', body, headers: options?.headers, params: options?.params })
 }
 
-export const axiosDelete = async <TRes>(url: string, options?: ApiRequestOptions) => {
-  return requestApi<TRes>({ url, method: 'DELETE', headers: options?.headers, params: options?.params })
+export const axiosDelete = async <TRes, TReq = void>(url: string, options?: ApiRequestOptions & { body?: TReq }) => {
+  return requestApi<TRes, TReq>({
+    url,
+    method: 'DELETE',
+    body: options?.body,
+    headers: options?.headers,
+    params: options?.params,
+  })
 }
