@@ -3,6 +3,8 @@
 import { useEquipmentRequestsHook } from '@/entities/equipment'
 import type { EquipmentRequestStatusType } from '@/entities/equipment'
 import { LabRequestItem } from '@/entities/labs'
+import { useUsersMeHook } from '@/entities/user'
+import { useEquipmentRequestCancelHook } from '@/features/lab-side-modal'
 import { Text } from '@/shared/ui/override/text'
 
 interface SideStuRequestListProps {
@@ -17,6 +19,8 @@ export const SideStuRequestList = ({
   emptyMessage = '신청 내역이 없습니다',
 }: SideStuRequestListProps) => {
   const { requests, isPending } = useEquipmentRequestsHook(status)
+  const { me } = useUsersMeHook()
+  const { cancelRequest } = useEquipmentRequestCancelHook()
 
   return (
     <div className={'flex min-h-0 flex-1 flex-col gap-3.75 border-t border-t-gray-300 pt-2.5'}>
@@ -26,7 +30,15 @@ export const SideStuRequestList = ({
         ) : requests.length === 0 ? (
           <Text className={'text-subtle-foreground py-8 text-center text-[14px]'}>{emptyMessage}</Text>
         ) : (
-          requests.map(request => <LabRequestItem key={request.requestId} request={request} />)
+          requests.map(request => (
+            <LabRequestItem
+              key={request.requestId}
+              request={request}
+              onCancel={
+                request.status === 'PENDING' && request.requesterId === Number(me?.id) ? cancelRequest : undefined
+              }
+            />
+          ))
         )}
       </div>
     </div>

@@ -3,6 +3,7 @@ import { Text } from '@/shared/ui/override/text'
 
 interface LabRentalItemProps {
   equipment: EquipmentResponseType
+  onCancelRental?: (rental: RentalResponseType) => void
 }
 
 const padTwo = (value: number) => String(value).padStart(2, '0')
@@ -25,7 +26,7 @@ const getProgress = (rental: RentalResponseType) => {
   return Math.round(((now - start) / (end - start)) * 100)
 }
 
-export const LabRentalItem = ({ equipment }: LabRentalItemProps) => {
+export const LabRentalItem = ({ equipment, onCancelRental }: LabRentalItemProps) => {
   const { name, imageUrl, isRentable, rentals } = equipment
   const [rental] = rentals
 
@@ -37,7 +38,21 @@ export const LabRentalItem = ({ equipment }: LabRentalItemProps) => {
       </div>
       <div className={'flex flex-1 flex-col justify-between gap-2.5 lg:px-2.5 lg:py-1.25'}>
         <div className={'flex flex-1 flex-col gap-2.5'}>
-          <Text className={'text-[14px] font-bold lg:text-[24px]'}>{name}</Text>
+          <div className={'flex items-start justify-between gap-2'}>
+            <Text className={'text-[14px] font-bold lg:text-[24px]'}>{name}</Text>
+            {rental && onCancelRental && (
+              <button
+                type={'button'}
+                onClick={e => {
+                  e.stopPropagation()
+                  onCancelRental(rental)
+                }}
+                className={'text-error shrink-0 cursor-pointer text-[12px] font-semibold lg:text-[14px]'}
+              >
+                대여 취소
+              </button>
+            )}
+          </div>
           <Text className={'text-muted-foreground! text-[10px] font-semibold lg:text-[14px]'}>
             {rental
               ? `${rental.userName} 대여 | ${formatRentalAt(rental.startAt)} ~ ${formatRentalAt(rental.endAt)}`

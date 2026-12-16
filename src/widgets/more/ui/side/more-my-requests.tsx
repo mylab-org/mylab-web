@@ -2,6 +2,7 @@
 
 import { useMyEquipmentRequestsHook } from '@/entities/equipment'
 import type { EquipmentRequestStatusType } from '@/entities/equipment'
+import { useEquipmentRequestCancelHook } from '@/features/lab-side-modal'
 import { formatDateWithWeekday } from '@/shared/lib/format'
 import { Text } from '@/shared/ui/override/text'
 
@@ -13,6 +14,7 @@ const STATUS_LABEL: Record<EquipmentRequestStatusType, { name: string; className
 
 export const MoreMyRequests = () => {
   const { requests, isPending } = useMyEquipmentRequestsHook()
+  const { cancelRequest } = useEquipmentRequestCancelHook()
 
   return (
     <div className={'scrollbar-hidden flex min-h-0 w-full flex-1 flex-col gap-3 overflow-y-auto px-5 pb-5 lg:px-7.5'}>
@@ -35,9 +37,20 @@ export const MoreMyRequests = () => {
               <Text className={'text-[13px] font-semibold'}>
                 {request.price.toLocaleString()}원, {request.quantity}개
               </Text>
-              <Text className={'text-subtle-foreground! text-[12px] font-medium'}>
-                {formatDateWithWeekday(request.createdAt)}
-              </Text>
+              <div className={'flex items-center justify-between'}>
+                <Text className={'text-subtle-foreground! text-[12px] font-medium'}>
+                  {formatDateWithWeekday(request.createdAt)}
+                </Text>
+                {request.status === 'PENDING' && (
+                  <button
+                    type={'button'}
+                    onClick={() => cancelRequest(request.requestId)}
+                    className={'text-error cursor-pointer text-[12px] font-semibold'}
+                  >
+                    신청 취소
+                  </button>
+                )}
+              </div>
             </div>
           )
         })

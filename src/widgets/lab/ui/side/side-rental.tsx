@@ -5,8 +5,10 @@ import { useState } from 'react'
 
 import { useEquipmentListHook, useMyRentalsHook } from '@/entities/equipment'
 import { LabRentalItem } from '@/entities/labs'
-import { SideRentalTime } from '@/features/lab-side-modal'
+import { useUsersMeHook } from '@/entities/user'
+import { SideRentalTime, useRentalCancelHook } from '@/features/lab-side-modal'
 import { cn } from '@/shared/lib'
+import { isProfessorOrLabLeader } from '@/shared/lib/lab'
 import { Button } from '@/shared/ui/override/button'
 import { Text } from '@/shared/ui/override/text'
 import { SideBottomWrapper } from '@/shared/ui/template/side-bottom-wrapper'
@@ -25,6 +27,9 @@ export const SideRental = () => {
   const [isOpen, setIsOpen] = useState<boolean>(false)
   const { equipments, isPending } = useEquipmentListHook()
   const { rentals } = useMyRentalsHook()
+  const { lab } = useUsersMeHook()
+  const isAdmin = lab !== undefined && isProfessorOrLabLeader(lab.role)
+  const { cancelRental } = useRentalCancelHook()
 
   const [myRental] = rentals
   const usedHours = myRental
@@ -74,17 +79,20 @@ export const SideRental = () => {
             <Text className={'text-subtle-foreground py-8 text-center text-[14px]'}>등록된 비품이 없습니다</Text>
           ) : (
             equipments.map(equipment => (
-              <button
+              <div
                 key={equipment.equipmentId}
-                type={'button'}
+                role={'button'}
+                tabIndex={0}
+                aria-pressed={equipment.equipmentId === selectedEquipmentId}
                 onClick={() => setSelectedId(equipment.equipmentId)}
+                onKeyDown={e => e.key === 'Enter' && setSelectedId(equipment.equipmentId)}
                 className={cn(
                   'cursor-pointer rounded-[12px] border-2 border-transparent text-left',
                   equipment.equipmentId === selectedEquipmentId && 'border-brand',
                 )}
               >
-                <LabRentalItem equipment={equipment} />
-              </button>
+                <LabRentalItem equipment={equipment} onCancelRental={isAdmin ? cancelRental : undefined} />
+              </div>
             ))
           )}
         </div>
