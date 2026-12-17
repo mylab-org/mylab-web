@@ -15,9 +15,7 @@ export const CalendarRegisterContent = ({ members, initialType, onRegistered }: 
   const [type, setType] = useState<CalendarType>(initialType)
 
   return (
-    <div
-      className={'scrollbar-hidden flex min-h-0 w-full flex-1 flex-col gap-5 overflow-y-auto px-5 pb-5 lg:w-[520px]'}
-    >
+    <div className={'scrollbar-hidden flex min-h-0 w-full flex-1 flex-col gap-5 overflow-y-auto px-5 pb-5 lg:px-7.5'}>
       <CalendarTypeSelect value={type} onChange={setType} />
       <ScheduleRegisterForm key={type} type={type} members={members} onRegistered={onRegistered} />
     </div>
