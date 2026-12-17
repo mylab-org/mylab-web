@@ -1,47 +1,90 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Wheel } from '@/shared/ui/wheel'
 
 const WEEK = ['일', '월', '화', '수', '목', '금', '토']
+const DAY_COUNT = 30
 
 /* ---------- 데이터 생성 ---------- */
-function createDates() {
+function createDays() {
   const today = new Date()
-  const arr: string[] = []
-  for (let i = 0; i < 30; i++) {
-    const d = new Date()
+  today.setHours(0, 0, 0, 0)
+
+  return Array.from({ length: DAY_COUNT }, (_, i) => {
+    const d = new Date(today)
     d.setDate(today.getDate() + i)
-    const m = String(d.getMonth() + 1).padStart(2, '0')
-    const day = String(d.getDate()).padStart(2, '0')
-    const w = WEEK[d.getDay()]
-    if (i === 0) arr.push(`오늘 (${w})`)
-    else arr.push(`${m}/${day}(${w})`)
-  }
-  return arr
+    return d
+  })
+}
+
+const toDateLabel = (d: Date, i: number) => {
+  const w = WEEK[d.getDay()]
+  if (i === 0) return `오늘 (${w})`
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${m}/${day}(${w})`
 }
 
 const createHours = () => Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'))
 const createMinutes = () => Array.from({ length: 6 }, (_, i) => String(i * 10).padStart(2, '0'))
 
+const isSameDay = (a: Date, b: Date) =>
+  a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
+
+interface TimePickerProps {
+  value?: Date
+  onChange?: (value: Date) => void
+}
+
 /* ---------- 메인 컴포넌트 ---------- */
-export const TimePicker = () => {
-  const dates = useMemo(() => createDates(), [])
+export const TimePicker = ({ value, onChange }: TimePickerProps) => {
+  const days = useMemo(() => createDays(), [])
+  const dates = useMemo(() => days.map(toDateLabel), [days])
   const hours = useMemo(() => createHours(), [])
   const minutes = useMemo(() => createMinutes(), [])
 
-  const now = new Date()
+  const [initial] = useState(() => value ?? new Date())
+  const initialDayIndex = Math.max(
+    days.findIndex(d => isSameDay(d, initial)),
+    0,
+  )
 
-  const [date, setDate] = useState(dates[0])
-  const [hour, setHour] = useState(String(now.getHours()).padStart(2, '0'))
-  const [minute, setMinute] = useState(String(Math.floor(now.getMinutes() / 10) * 10).padStart(2, '0'))
+  const selectedRef = useRef({
+    dayIndex: initialDayIndex,
+    hour: initial.getHours(),
+    minute: Math.floor(initial.getMinutes() / 10) * 10,
+  })
+
+  const emit = (next: Partial<typeof selectedRef.current>) => {
+    selectedRef.current = { ...selectedRef.current, ...next }
+    const { dayIndex, hour, minute } = selectedRef.current
+    const result = new Date(days[dayIndex])
+    result.setHours(hour, minute, 0, 0)
+    onChange?.(result)
+  }
 
   return (
     <div className="bg-card flex items-center justify-center gap-7">
-      <Wheel items={dates} width="w-[160px]" onChange={setDate} />
-      <Wheel items={hours} width="w-[70px]" initialIndex={now.getHours()} onChange={setHour} />
+      <Wheel
+        items={dates}
+        width="w-[160px]"
+        initialIndex={initialDayIndex}
+        onChange={label => emit({ dayIndex: dates.indexOf(label) })}
+      />
+      <Wheel
+        items={hours}
+        width="w-[70px]"
+        initialIndex={initial.getHours()}
+        onChange={h => emit({ hour: Number(h) })}
+      />
       <div className="text-foreground/80 pb-1 text-[26px] font-semibold">:</div>
-      <Wheel items={minutes} width="w-[70px]" initialIndex={Math.floor(now.getMinutes() / 10)} onChange={setMinute} />
+      <Wheel
+        items={minutes}
+        width="w-[70px]"
+        initialIndex={Math.floor(initial.getMinutes() / 10)}
+        onChange={m => emit({ minute: Number(m) })}
+      />
     </div>
   )
 }

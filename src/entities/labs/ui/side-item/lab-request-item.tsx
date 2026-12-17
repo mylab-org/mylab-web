@@ -8,9 +8,16 @@ interface LabRequestItemProps {
   isCheck?: boolean
   checked?: boolean
   onCheck?: (requestId: number) => void
+  onCancel?: (requestId: number) => void
 }
 
-export const LabRequestItem = ({ request, isCheck = false, checked = false, onCheck }: LabRequestItemProps) => {
+export const LabRequestItem = ({
+  request,
+  isCheck = false,
+  checked = false,
+  onCheck,
+  onCancel,
+}: LabRequestItemProps) => {
   const { requestId, name, price, quantity, purchaseLink, requesterName, createdAt } = request
 
   return (
@@ -33,6 +40,15 @@ export const LabRequestItem = ({ request, isCheck = false, checked = false, onCh
           <Text className={'text-subtle-foreground'}>{formatDateWithWeekday(createdAt)}</Text>
           <Text className={'text-subtle-text'}>{requesterName}</Text>
         </div>
+        {onCancel && (
+          <button
+            type={'button'}
+            onClick={() => onCancel(requestId)}
+            className={'text-error cursor-pointer self-end text-[12px] font-semibold lg:text-[14px]'}
+          >
+            신청 취소
+          </button>
+        )}
       </div>
     </div>
   )

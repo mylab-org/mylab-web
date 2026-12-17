@@ -36,7 +36,7 @@ export const SideManagement = () => {
         }
       />
       <SideBottomWrapper isOpen={isOpen} onClose={() => setIsOpen(false)}>
-        <SideManagementPost />
+        <SideManagementPost onSuccess={() => setIsOpen(false)} />
       </SideBottomWrapper>
     </div>
   )

@@ -5,7 +5,10 @@ import { useState } from 'react'
 
 import { useEquipmentListHook, useMyRentalsHook } from '@/entities/equipment'
 import { LabRentalItem } from '@/entities/labs'
-import { SideRentalTime } from '@/features/lab-side-modal'
+import { useUsersMeHook } from '@/entities/user'
+import { SideRentalTime, useRentalCancelHook } from '@/features/lab-side-modal'
+import { cn } from '@/shared/lib'
+import { isProfessorOrLabLeader } from '@/shared/lib/lab'
 import { Button } from '@/shared/ui/override/button'
 import { Text } from '@/shared/ui/override/text'
 import { SideBottomWrapper } from '@/shared/ui/template/side-bottom-wrapper'
@@ -24,11 +27,28 @@ export const SideRental = () => {
   const [isOpen, setIsOpen] = useState<boolean>(false)
   const { equipments, isPending } = useEquipmentListHook()
   const { rentals } = useMyRentalsHook()
+  const { lab } = useUsersMeHook()
+  const isAdmin = lab !== undefined && isProfessorOrLabLeader(lab.role)
+  const { cancelRental } = useRentalCancelHook()
 
   const [myRental] = rentals
   const usedHours = myRental
     ? Math.round((new Date(myRental.endAt).getTime() - new Date(myRental.startAt).getTime()) / HOUR_MS)
     : 0
+
+  const [selectedId, setSelectedId] = useState<number | null>(null)
+  const selectedEquipmentId = selectedId ?? myRental?.equipmentId ?? null
+  const selectedEquipment = equipments.find(equipment => equipment.equipmentId === selectedEquipmentId)
+  const selectedRental = rentals.find(rental => rental.equipmentId === selectedEquipmentId)
+  const canRent = selectedEquipment !== undefined && (selectedRental !== undefined || selectedEquipment.isRentable)
+
+  const buttonLabel = !selectedEquipment
+    ? '대여할 비품을 선택해주세요'
+    : selectedRental
+      ? `${selectedEquipment.name} 대여 시간 변경하기`
+      : selectedEquipment.isRentable
+        ? `${selectedEquipment.name} 대여하기`
+        : '대여할 수 없는 비품입니다'
 
   return (
     <div className={'flex min-h-0 w-full flex-1 flex-col gap-2.5 px-5 lg:px-7.5'}>
@@ -58,15 +78,37 @@ export const SideRental = () => {
           ) : equipments.length === 0 ? (
             <Text className={'text-subtle-foreground py-8 text-center text-[14px]'}>등록된 비품이 없습니다</Text>
           ) : (
-            equipments.map(equipment => <LabRentalItem key={equipment.equipmentId} equipment={equipment} />)
+            equipments.map(equipment => (
+              <div
+                key={equipment.equipmentId}
+                role={'button'}
+                tabIndex={0}
+                aria-pressed={equipment.equipmentId === selectedEquipmentId}
+                onClick={() => setSelectedId(equipment.equipmentId)}
+                onKeyDown={e => e.key === 'Enter' && setSelectedId(equipment.equipmentId)}
+                className={cn(
+                  'cursor-pointer rounded-[12px] border-2 border-transparent text-left',
+                  equipment.equipmentId === selectedEquipmentId && 'border-brand',
+                )}
+              >
+                <LabRentalItem equipment={equipment} onCancelRental={isAdmin ? cancelRental : undefined} />
+              </div>
+            ))
           )}
         </div>
       </div>
-      <Button className={'mb-5'} onClick={() => setIsOpen(true)}>
-        대여 시간 변경하기
+      <Button className={'mb-5'} disabled={!canRent} onClick={() => setIsOpen(true)}>
+        {buttonLabel}
       </Button>
       <SideBottomWrapper isOpen={isOpen} onClose={() => setIsOpen(false)}>
-        <SideRentalTime />
+        {selectedEquipment && (
+          <SideRentalTime
+            equipmentId={selectedEquipment.equipmentId}
+            equipmentName={selectedEquipment.name}
+            rental={selectedRental}
+            onSuccess={() => setIsOpen(false)}
+          />
+        )}
       </SideBottomWrapper>
     </div>
   )

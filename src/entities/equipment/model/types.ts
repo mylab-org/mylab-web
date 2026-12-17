@@ -30,3 +30,31 @@ export type EquipmentRequestResponseType = {
   reviewedAt: string | null
   createdAt: string
 }
+
+export type EquipmentCreatePayloadType = {
+  name: string
+  imageUrl?: string
+}
+
+export type EquipmentUpdatePayloadType = {
+  name?: string
+  imageUrl?: string
+  isRentable?: boolean
+}
+
+export type RentalPayloadType = {
+  startAt: string
+  endAt: string
+}
+
+export type EquipmentRequestCreatePayloadType = {
+  name: string
+  price: number
+  quantity: number
+  purchaseLink?: string
+}
+
+export type EquipmentRequestReviewPayloadType = {
+  requestIds: number[]
+  status: Exclude<EquipmentRequestStatusType, 'PENDING'>
+}
